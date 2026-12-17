@@ -1,4 +1,5 @@
 import { TUNING, orbit, within } from '../arsenal';
+import { SPRITE_SCALE } from '../config';
 import { play } from '../sfx';
 
 /**
@@ -16,7 +17,7 @@ export default class Blades {
 
     update(time, delta, enemies) {
         while (this.sprites.length < this.arsenal.blades) {
-            this.sprites.push(this.scene.add.image(this.player.x, this.player.y, 'neon-blade').setDepth(11));
+            this.sprites.push(this.scene.add.image(this.player.x, this.player.y, 'neon-blade').setScale(SPRITE_SCALE).setDepth(11));
         }
 
         this.angle += TUNING.bladeSpin * (delta / 1000);

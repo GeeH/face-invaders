@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BASE_RADIUS, HEIGHT, WIDTH } from '../config';
+import { BASE_RADIUS, HEIGHT, SPRITE_SCALE, WIDTH } from '../config';
 import { ASTEROIDS, ASTEROID_TEXTURE_SIZE, neonStyle } from '../neon';
 import { scramble } from '../shapes';
 import { useCircleBody } from './circleBody';
@@ -32,7 +32,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Image {
         const asteroid = Phaser.Utils.Array.GetRandom(ASTEROIDS);
 
         this.enableBody(true, x, y, true, true);
-        this.setTexture(asteroid.key).setScale(Phaser.Math.FloatBetween(1.1, 1.5)).setAlpha(1);
+        this.setTexture(asteroid.key).setScale(SPRITE_SCALE * Phaser.Math.FloatBetween(1.1, 1.5)).setAlpha(1);
         useCircleBody(this, BODY_SCALE);
         this.setAngularVelocity(Phaser.Math.Between(-50, 50));
         this.colour = asteroid.colour;

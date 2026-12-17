@@ -75,7 +75,7 @@ enum Balance: string
             self::DroneFireIntervalMs => ['Wild upgrades', 'Drone fire interval', 'Milliseconds between each drone\'s shots', true, 50, 10000],
             self::NovaIntervalMs => ['Wild upgrades', 'Nova interval', 'Milliseconds between pulses at one stack; each stack takes a quarter off', true, 200, 60000],
             self::NovaMinIntervalMs => ['Wild upgrades', 'Nova fastest interval', 'Stacking never pulses faster than this, in milliseconds', true, 100, 60000],
-            self::NovaRadius => ['Wild upgrades', 'Nova radius', 'Pixels at one stack; each stack adds 40', true, 50, 2000],
+            self::NovaRadius => ['Wild upgrades', 'Nova radius', 'Pixels at one stack; each stack adds 25', true, 50, 2000],
             self::NovaKnockback => ['Wild upgrades', 'Nova knockback', 'Pixels a pulse shoves rocks back', true, 0, 1000],
         };
 

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { spreadAngles } from '../arsenal';
+import { SPRITE_SCALE } from '../config';
 import { play } from '../sfx';
 import { aimAt, nearest, shotInterval, turnRate, turnTowards } from '../targeting';
 
@@ -7,8 +8,8 @@ import { aimAt, nearest, shotInterval, turnRate, turnTowards } from '../targetin
 const AIM_TOLERANCE = 0.2;
 
 // Where the nose and exhaust are on the ship texture, from its centre.
-const NOSE = 52;
-const EXHAUST = 32;
+const NOSE = 52 * SPRITE_SCALE;
+const EXHAUST = 32 * SPRITE_SCALE;
 
 /**
  * The player's neon ship: fixed in the centre, it turns toward the nearest
@@ -27,7 +28,7 @@ export default class Player {
         this.nextShotAt = 0;
 
         this.flame = scene.add.image(x, y, 'neon-flame').setOrigin(0.5, 0.2).setDepth(9);
-        this.ship = scene.add.image(x, y, 'neon-ship').setDepth(10);
+        this.ship = scene.add.image(x, y, 'neon-ship').setScale(SPRITE_SCALE).setDepth(10);
     }
 
     update(time, delta, enemies) {
@@ -59,7 +60,7 @@ export default class Player {
         this.flame
             .setPosition(this.x + exhaust.x, this.y + exhaust.y)
             .setRotation(this.ship.rotation)
-            .setScale(1, Phaser.Math.FloatBetween(0.5, 1.1))
+            .setScale(SPRITE_SCALE, SPRITE_SCALE * Phaser.Math.FloatBetween(0.5, 1.1))
             .setVisible(this.ship.visible);
     }
 

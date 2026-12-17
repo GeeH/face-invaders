@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TUNING, orbit } from '../arsenal';
+import { SPRITE_SCALE } from '../config';
 import { play } from '../sfx';
 import { aimAt, nearest } from '../targeting';
 
@@ -20,7 +21,7 @@ export default class Drones {
     update(time, delta, enemies) {
         while (this.sprites.length < this.arsenal.drones) {
             // Stagger new drones' first shots so they don't all fire at once.
-            const drone = this.scene.add.image(this.player.x, this.player.y, 'neon-drone').setDepth(11);
+            const drone = this.scene.add.image(this.player.x, this.player.y, 'neon-drone').setScale(SPRITE_SCALE).setDepth(11);
             drone.nextShotAt = time + Phaser.Math.Between(0, TUNING.droneShotMs);
             this.sprites.push(drone);
         }

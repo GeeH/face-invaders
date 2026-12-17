@@ -32,16 +32,16 @@ it('returns the streamer, balance and faces for a run', function () {
         'heal_upgrade' => 3,
         'upgrade_options_per_vote' => 3,
         'multishot_spread' => 0.14,
-        'blast_radius' => 110,
-        'blast_radius_per_stack' => 35,
-        'chain_range' => 320,
-        'blade_orbit' => 150,
+        'blast_radius' => 70,
+        'blast_radius_per_stack' => 25,
+        'chain_range' => 210,
+        'blade_orbit' => 100,
         'blade_spin' => 3.2,
         'drone_fire_interval_ms' => 700,
         'nova_interval_ms' => 6000,
         'nova_min_interval_ms' => 1800,
-        'nova_radius' => 380,
-        'nova_knockback' => 90,
+        'nova_radius' => 250,
+        'nova_knockback' => 60,
     ]);
 });
 

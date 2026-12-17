@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { bounce } from '../arsenal';
-import { BULLET_SPEED, HEIGHT, WIDTH } from '../config';
+import { BULLET_SPEED, HEIGHT, SPRITE_SCALE, WIDTH } from '../config';
 import { useCircleBody } from './circleBody';
 
 const SCREEN = { width: WIDTH, height: HEIGHT };
@@ -15,6 +15,7 @@ const SCREEN = { width: WIDTH, height: HEIGHT };
 export default class Bullet extends Phaser.Physics.Arcade.Image {
     constructor(scene, x, y) {
         super(scene, x, y, 'neon-bolt');
+        this.setScale(SPRITE_SCALE);
         this.struck = new Set();
     }
 

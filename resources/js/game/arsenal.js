@@ -7,25 +7,25 @@ export const TUNING = {
     // Radians between bolts in a multishot fan.
     spread: 0.14,
     // Explosive rounds: blast radius, growing with each stack.
-    blastRadius: 110,
-    blastRadiusPerStack: 35,
+    blastRadius: 70,
+    blastRadiusPerStack: 25,
     // Chain lightning only jumps to rocks this close to the last one.
-    chainRange: 320,
+    chainRange: 210,
     // Orbiting blades.
-    bladeOrbit: 150,
-    bladeRadius: 26,
+    bladeOrbit: 100,
+    bladeRadius: 17,
     bladeSpin: 3.2, // radians per second
     bladeHitCooldownMs: 300,
     // Drones.
-    droneOrbit: 105,
+    droneOrbit: 70,
     droneSpin: 1.1,
     droneShotMs: 700,
     // Nova pulse: fires every so often, more often with each stack.
     novaMs: 6000,
     novaMinMs: 1800,
-    novaRadius: 380,
-    novaRadiusPerStack: 40,
-    novaKnockback: 90,
+    novaRadius: 250,
+    novaRadiusPerStack: 25,
+    novaKnockback: 60,
 };
 
 // Which run balance setting drives which TUNING value.
