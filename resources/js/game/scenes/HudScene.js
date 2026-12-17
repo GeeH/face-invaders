@@ -24,21 +24,26 @@ export default class HudScene extends Phaser.Scene {
 
         this.score = this.add.text(30, 58, '', neonStyle(GREEN, 50)).setOrigin(0, 0);
         this.wave = this.add.text(WIDTH / 2, HEIGHT - 20, '', neonStyle(CYAN, 44)).setOrigin(0.5, 1);
+        const incoming = this.add.text(30, QUEUE_TOP, 'INCOMING', neonStyle(MAGENTA, 26)).setOrigin(0, 0);
         this.labels = [
             this.add.text(30, 20, 'SCORE', neonStyle(CYAN, 30)).setOrigin(0, 0),
             this.add.text(WIDTH - 30, 20, 'LIVES', neonStyle(CYAN, 30)).setOrigin(1, 0),
-            this.add.text(30, QUEUE_TOP, 'INCOMING', neonStyle(MAGENTA, 26)).setOrigin(0, 0),
+            incoming,
             this.wave,
         ];
         this.queue = [];
+        // The label and rows fade together, so the labels' flicker can keep its own alpha.
+        this.queuePanel = this.add.container(0, 0, [incoming]);
+        this.voting = false;
 
         // Browsers only allow sound after a click or key press.
         this.soundHint = this.add.text(WIDTH - 30, HEIGHT - 24, '', neonStyle(CYAN, 22, { weight: '700' })).setOrigin(1, 1);
         this.time.addEvent({ delay: 250, loop: true, callback: () => this.drawSoundHint() });
         this.drawSoundHint();
 
-        this.registry.events.on('changedata', this.refresh, this);
-        this.events.once('shutdown', () => this.registry.events.off('changedata', this.refresh, this));
+        // setdata for a key's first value (such as the first vote), changedata after.
+        ['setdata', 'changedata'].forEach((event) => this.registry.events.on(event, this.refresh, this));
+        this.events.once('shutdown', () => ['setdata', 'changedata'].forEach((event) => this.registry.events.off(event, this.refresh, this)));
         this.refresh();
 
         // An occasional flicker keeps the labels feeling like real neon tubes.
@@ -58,6 +63,20 @@ export default class HudScene extends Phaser.Scene {
         this.wave.setText(`WAVE ${this.registry.get('wave') ?? 1}`);
         this.drawScore(this.registry.get('score') ?? 0);
         this.drawQueue(this.registry.get('queue') ?? []);
+        this.fadeQueue(Boolean(this.registry.get('voting')));
+    }
+
+    /**
+     * Get the queue out of the way of the vote cards while chat votes (#60).
+     */
+    fadeQueue(voting) {
+        if (voting === this.voting) {
+            return;
+        }
+
+        this.voting = voting;
+        this.tweens.killTweensOf(this.queuePanel);
+        this.tweens.add({ targets: this.queuePanel, alpha: voting ? 0 : 1, duration: 250, ease: 'Sine.inOut' });
     }
 
     drawScore(score) {
@@ -97,7 +116,9 @@ export default class HudScene extends Phaser.Scene {
      */
     drawQueue(faces) {
         while (this.queue.length < faces.length) {
-            this.queue.push(this.queueRow(this.queue.length));
+            const row = this.queueRow(this.queue.length);
+            this.queuePanel.add(row);
+            this.queue.push(row);
         }
 
         this.queue.forEach((row, i) => {

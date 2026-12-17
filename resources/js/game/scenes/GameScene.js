@@ -131,12 +131,15 @@ export default class GameScene extends Phaser.Scene {
      * Between waves: vote on one of a few upgrades, apply it, then start the next wave.
      */
     startVote() {
+        // The HUD hides the incoming queue so long names don't run into the cards.
+        this.registry.set('voting', true);
         this.scene.launch('vote', {
             options: upgrades.draw(this.balance.upgrade_options_per_vote),
             balance: this.balance,
             wave: this.state.wave,
             seconds: this.voteSeconds,
             onDecided: (upgrade) => {
+                this.registry.set('voting', false);
                 this.applyUpgrade(upgrade);
                 this.time.delayedCall(AFTER_UPGRADE_MS, () => this.waves.next());
             },
