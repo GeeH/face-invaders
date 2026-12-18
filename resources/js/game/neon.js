@@ -41,22 +41,28 @@ export function loadFonts() {
 export const toInt = (colour) => Phaser.Display.Color.HexStringToColor(colour).color;
 
 /**
- * Text style for glowing neon: a hot pale fill with a coloured halo.
+ * Text style for neon that still reads on a compressed stream: a solid bright
+ * fill, a thin dark outline that keeps the letters' edges sharp, and the
+ * coloured glow behind the outline only, so it never blurs the letters.
+ * Small text drops to a lighter weight and gets more letter spacing, since
+ * Orbitron's heaviest weight closes up below about 36px.
  */
-export function neonStyle(colour, size, { font = UI_FONT, weight = '900', align = 'center' } = {}) {
-    const blur = Math.max(12, size * 0.35);
+export function neonStyle(colour, size, { font = UI_FONT, weight, align = 'center' } = {}) {
+    const small = size < 36;
+    const blur = Math.min(18, Math.max(8, size * 0.22));
 
     return {
         fontFamily: font,
         fontSize: `${size}px`,
-        fontStyle: weight,
-        color: mix(colour, '#ffffff', 0.45),
-        stroke: colour,
-        strokeThickness: Math.max(2, size * 0.06),
+        fontStyle: weight ?? (small ? '700' : '900'),
+        color: mix(colour, '#ffffff', 0.3),
+        stroke: mix(colour, '#000000', 0.85),
+        strokeThickness: Math.max(3, size * 0.1),
+        letterSpacing: Math.round(size * (small ? 0.08 : 0.04)),
         align,
         resolution: TEXT_RESOLUTION,
         padding: { x: blur, y: blur },
-        shadow: { offsetX: 0, offsetY: 0, color: colour, blur, stroke: true, fill: true },
+        shadow: { offsetX: 0, offsetY: 0, color: colour, blur, stroke: true, fill: false },
     };
 }
 
