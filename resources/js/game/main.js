@@ -63,6 +63,7 @@ listen(parent.dataset.channel, {
     ping: (payload) => game.events.emit('ping', payload),
     'vote.tally': (payload) => game.events.emit('vote.tally', payload),
     'vote.closed': (payload) => game.events.emit('vote.closed', payload),
+    'run.start': (payload) => game.events.emit('run.start', payload),
 });
 
 if (debug) {

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BalanceController;
 use App\Http\Controllers\Auth\TwitchController;
 use App\Http\Controllers\FollowerSyncController;
 use App\Http\Controllers\PlayController;
+use App\Http\Controllers\StartRunController;
 use App\Http\Controllers\VoteController;
 use App\Http\Controllers\VoteOverrideController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,10 @@ Route::match(['get', 'post'], '/play/{token}/pick/{number}', [VoteController::cl
     ->whereNumber('number')
     ->middleware('throttle:game-run')
     ->name('play.pick');
+// Start the next run after game over. GET for Stream Deck's built-in Website action.
+Route::match(['get', 'post'], '/play/{token}/start', StartRunController::class)
+    ->middleware('throttle:game-run')
+    ->name('play.start');
 
 Route::middleware('guest')->group(function () {
     Route::get('/auth/twitch/redirect', [TwitchController::class, 'redirect'])->name('login');

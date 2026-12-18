@@ -16,6 +16,7 @@ Events extend `App\Events\Game\GameEvent`. They're broadcast straight away rathe
 | `VoteOpened` | `vote.opened` | `{ id, options: [{ number, id, name, description }], closes_at }` | Built (#23) |
 | `VoteTallyUpdated` | `vote.tally` | `{ id, tally: { [number]: votes } }` | Built (#23) |
 | `VoteClosed` | `vote.closed` | `{ id, winner, tally }` | Built (#23). `winner` is the upgrade's `id`. |
+| `StartRun` | `run.start` | `{}` | Built. Starts the next run from the game over screen. Sent by `GET` or `POST /play/{token}/start` (a Stream Deck button); space does the same in the game. |
 
 ## Votes
 

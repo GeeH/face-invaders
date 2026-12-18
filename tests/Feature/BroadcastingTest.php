@@ -1,6 +1,7 @@
 <?php
 
 use App\Events\Game\Ping;
+use App\Events\Game\StartRun;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
 
@@ -45,4 +46,22 @@ it('pings a streamer\'s game from the command line', function () {
 
     Event::assertDispatched(Ping::class, fn (Ping $ping) => $ping->message === 'Hi chat'
         && $ping->broadcastOn()->name === $streamer->gameChannel());
+});
+
+it('starts the next run on the streamer\'s game from a Stream Deck URL, by GET or POST', function (string $method) {
+    Event::fake([StartRun::class]);
+    $streamer = User::factory()->create();
+
+    $this->json($method, route('play.start', $streamer->play_token))->assertOk();
+
+    Event::assertDispatched(StartRun::class, fn (StartRun $event) => $event->broadcastAs() === 'run.start'
+        && $event->broadcastOn()->name === $streamer->gameChannel());
+})->with(['GET', 'POST']);
+
+it('does not start a run for an unknown play token', function () {
+    Event::fake([StartRun::class]);
+
+    $this->getJson(route('play.start', 'not-a-token'))->assertNotFound();
+
+    Event::assertNotDispatched(StartRun::class);
 });

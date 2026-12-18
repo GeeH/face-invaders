@@ -18,7 +18,7 @@ import { Waves } from '../waves';
 const BEFORE_VOTE_MS = 1500;
 const AFTER_UPGRADE_MS = 2000;
 
-// How long "Game over" shows before a new run starts.
+// How long "Game over" shows before the prompt to start a new run.
 const GAME_OVER_MS = 7000;
 
 // How many followers the HUD shows as coming next.
@@ -246,8 +246,9 @@ export default class GameScene extends Phaser.Scene {
     }
 
     /**
-     * The run is over: show how it went, keep the stats, then start a fresh
-     * run from wave 1 via the boot scene so balance and faces are reloaded.
+     * The run is over: show how it went and keep the stats. A fresh run starts
+     * from wave 1 (via the boot scene, so balance and faces are reloaded) when
+     * the streamer presses space or hits /play/{token}/start.
      */
     gameOver(killer) {
         play('gameOver');
@@ -269,7 +270,24 @@ export default class GameScene extends Phaser.Scene {
         // The killer's asteroid is back in the pool, so keep what we need of it now.
         const { face, colour } = killer;
         this.time.delayedCall(700, () => this.showKiller({ face, colour }));
-        this.time.delayedCall(GAME_OVER_MS, () => this.scene.start('boot'));
+        this.time.delayedCall(GAME_OVER_MS, () => this.waitForNewRun());
+    }
+
+    /**
+     * Hold on the game over screen until space or a `run.start` event.
+     */
+    waitForNewRun() {
+        // Between the killer's score line and the HUD's wave number.
+        const prompt = this.add.text(WIDTH / 2, HEIGHT - 112, 'PRESS SPACE TO PLAY AGAIN', neonStyle(YELLOW, 40)).setOrigin(0.5).setDepth(31);
+        this.tweens.add({ targets: prompt, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
+
+        const start = () => this.scene.start('boot');
+        this.input.keyboard.once('keydown-SPACE', start);
+        this.game.events.once('run.start', start);
+        this.events.once('shutdown', () => {
+            this.input.keyboard.off('keydown-SPACE', start);
+            this.game.events.off('run.start', start);
+        });
     }
 
     /**
