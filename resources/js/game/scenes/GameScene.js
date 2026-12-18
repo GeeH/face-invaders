@@ -134,7 +134,7 @@ export default class GameScene extends Phaser.Scene {
         // The HUD hides the incoming queue so long names don't run into the cards.
         this.registry.set('voting', true);
         this.scene.launch('vote', {
-            options: upgrades.draw(this.balance.upgrade_options_per_vote),
+            options: upgrades.draw(this.balance.upgrade_options_per_vote, this.balance),
             balance: this.balance,
             wave: this.state.wave,
             seconds: this.voteSeconds,

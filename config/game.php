@@ -30,6 +30,12 @@ return [
         'heal_upgrade' => 3,
         'upgrade_options_per_vote' => 3,
 
+        // How often each rarity is drawn for a vote, relative to the others (#81)
+        'rarity_weight_common' => 60,
+        'rarity_weight_uncommon' => 30,
+        'rarity_weight_rare' => 12,
+        'rarity_weight_legendary' => 4,
+
         // Wild upgrades (#65)
         'multishot_spread' => 0.14, // radians between bolts
         'blast_radius' => 70,

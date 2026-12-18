@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { HEIGHT, WIDTH } from '../config';
-import { CYAN, GREEN, MAGENTA, ORANGE, PURPLE, YELLOW, neonRect, neonStyle, toInt } from '../neon';
+import { CYAN, GREEN, MAGENTA, ORANGE, YELLOW, neonRect, neonStyle, toInt } from '../neon';
 import { openVote, pickVote } from '../run';
 import { play } from '../sfx';
 import { Vote } from '../vote';
@@ -15,8 +15,9 @@ const REVEAL_MS = 1400;
 // locally (it's usually a second or two, while the queue closes the vote).
 const RESULT_GRACE_MS = 6000;
 
-// Each card gets its own neon colour.
-const CARD_COLOURS = [MAGENTA, GREEN, ORANGE, PURPLE, CYAN];
+// Each card is coloured by how rare its upgrade is: loot colours, from
+// plain silver up to legendary orange.
+const RARITY_COLOURS = { common: '#b8c4d8', uncommon: GREEN, rare: CYAN, legendary: ORANGE };
 
 /**
  * The between-waves upgrade vote: numbered option cards, live vote counts
@@ -146,7 +147,7 @@ export default class VoteScene extends Phaser.Scene {
     }
 
     card(x, y, number, option) {
-        const colour = CARD_COLOURS[(number - 1) % CARD_COLOURS.length];
+        const colour = RARITY_COLOURS[option.rarity];
         const card = this.add.container(x, y);
         const background = neonRect(this.add.graphics(), CARD_WIDTH, CARD_HEIGHT, colour);
 

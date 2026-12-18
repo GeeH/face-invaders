@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Arsenal } from '../arsenal';
 import { RunState } from '../state';
 import { applyUpgrade, upgrades } from './index';
-import { UpgradeRegistry } from './registry';
+import { RARITIES, UpgradeRegistry } from './registry';
 
 const balance = { attack_speed_upgrade: 0.25, turn_speed_upgrade: 0.5, heal_upgrade: 3 };
 
@@ -40,6 +40,10 @@ describe('the pool', () => {
             'One extra life',
             'Turn 50% faster',
         ]);
+    });
+
+    it('gives every upgrade a rarity the game knows', () => {
+        upgrades.all().forEach((upgrade) => expect(RARITIES).toContain(upgrade.rarity));
     });
 
     it('keeps every description short enough for a vote card', () => {
@@ -117,7 +121,49 @@ describe('upgrades', () => {
 });
 
 describe('UpgradeRegistry', () => {
-    const upgrade = (id) => ({ id, name: id, describe: () => '', apply: () => {} });
+    const upgrade = (id, rarity) => ({ id, name: id, describe: () => '', apply: () => {}, rarity });
+
+    // Evenly spaced rolls across [0, 1), so weighted draws come out exactly in proportion.
+    const evenRolls = (n) => Array.from({ length: n }, (_, i) => () => i / n);
+
+    it('draws upgrades in proportion to their rarity weight', () => {
+        const registry = new UpgradeRegistry().register(upgrade('boring', 'common')).register(upgrade('wild', 'rare'));
+        const balance = { rarity_weight_common: 3, rarity_weight_rare: 1 };
+
+        const counts = { boring: 0, wild: 0 };
+        evenRolls(400).forEach((random) => counts[registry.draw(1, balance, random)[0].id]++);
+
+        expect(counts).toEqual({ boring: 300, wild: 100 });
+    });
+
+    it('splits the roll at the weight boundary', () => {
+        const registry = new UpgradeRegistry().register(upgrade('a', 'uncommon')).register(upgrade('b', 'legendary'));
+        const balance = { rarity_weight_uncommon: 3, rarity_weight_legendary: 1 };
+
+        expect(registry.draw(1, balance, () => 0.74)[0].id).toBe('a');
+        expect(registry.draw(1, balance, () => 0.75)[0].id).toBe('b');
+    });
+
+    it('draws the rest of a vote from what is left, so a rare upgrade fills the last slot', () => {
+        const registry = new UpgradeRegistry().register(upgrade('a', 'common')).register(upgrade('b', 'common')).register(upgrade('c', 'rare'));
+        const balance = { rarity_weight_common: 100, rarity_weight_rare: 1 };
+
+        // Always roll 0: the first upgrade left in the pool each time.
+        expect(registry.draw(3, balance, () => 0).map((u) => u.id)).toEqual(['a', 'b', 'c']);
+        // Always roll just under 1: the last one left.
+        expect(registry.draw(3, balance, () => 0.9999).map((u) => u.id)).toEqual(['c', 'b', 'a']);
+    });
+
+    it('makes upgrades common unless they say otherwise', () => {
+        const registry = new UpgradeRegistry().register(upgrade('a')).register(upgrade('b', 'legendary'));
+
+        expect(registry.get('a').rarity).toBe('common');
+        expect(registry.get('b').rarity).toBe('legendary');
+    });
+
+    it('rejects an unknown rarity', () => {
+        expect(() => new UpgradeRegistry().register(upgrade('a', 'mythic'))).toThrow('unknown rarity "mythic"');
+    });
 
     it('draws different upgrades for a vote', () => {
         const registry = new UpgradeRegistry();

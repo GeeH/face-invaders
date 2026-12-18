@@ -31,6 +31,12 @@ enum Balance: string
     case TurnSpeedUpgrade = 'turn_speed_upgrade';
     case HealUpgrade = 'heal_upgrade';
 
+    // Rarity (#81)
+    case RarityWeightCommon = 'rarity_weight_common';
+    case RarityWeightUncommon = 'rarity_weight_uncommon';
+    case RarityWeightRare = 'rarity_weight_rare';
+    case RarityWeightLegendary = 'rarity_weight_legendary';
+
     // Wild upgrades (#65)
     case MultishotSpread = 'multishot_spread';
     case BlastRadius = 'blast_radius';
@@ -65,6 +71,11 @@ enum Balance: string
             self::AttackSpeedUpgrade => ['Upgrades', 'Attack speed upgrade', 'Fraction faster per pick (0.25 = 25%)', false, 0.01, 5],
             self::TurnSpeedUpgrade => ['Upgrades', 'Turn speed upgrade', 'Fraction faster per pick (0.25 = 25%)', false, 0.01, 5],
             self::HealUpgrade => ['Upgrades', 'Heal amount', 'Lives restored by Heal', true, 1, 50],
+
+            self::RarityWeightCommon => ['Rarity', 'Common weight', 'How often a common upgrade is drawn, relative to the other rarities', true, 1, 1000],
+            self::RarityWeightUncommon => ['Rarity', 'Uncommon weight', 'How often an uncommon upgrade is drawn, relative to the other rarities', true, 1, 1000],
+            self::RarityWeightRare => ['Rarity', 'Rare weight', 'How often a rare upgrade is drawn, relative to the other rarities', true, 1, 1000],
+            self::RarityWeightLegendary => ['Rarity', 'Legendary weight', 'How often a legendary upgrade is drawn, relative to the other rarities', true, 1, 1000],
 
             self::MultishotSpread => ['Wild upgrades', 'Multishot spread', 'Radians between bolts in the fan', false, 0.01, 1],
             self::BlastRadius => ['Wild upgrades', 'Blast radius', 'Explosive rounds, first stack, in pixels', true, 10, 1000],
