@@ -122,6 +122,10 @@ export class Throttle {
 export const soundNames = () => Object.keys(SOUNDS);
 
 let sound = null;
+// Kept here rather than read back from game.sound.mute: Phaser reads that from
+// a gain node, which reports the old value until audio is unlocked, so M
+// pressed before the first click flipped the wrong way.
+let muted = false;
 let output = null;
 let noiseBuffer = null;
 const throttle = new Throttle();
@@ -130,7 +134,7 @@ const throttle = new Throttle();
  * Hook the synth up to the game's sound manager, restoring the viewer's
  * mute choice. Does nothing where Web Audio isn't available.
  */
-export function initSfx(game, { muted = false } = {}) {
+export function initSfx(game, { muted: startMuted = false } = {}) {
     if (!game.sound?.context) {
         return;
     }
@@ -153,7 +157,8 @@ export function initSfx(game, { muted = false } = {}) {
         samples[i] = Math.random() * 2 - 1;
     }
 
-    sound.mute = muted || readMuted();
+    muted = startMuted || readMuted();
+    sound.mute = muted;
 }
 
 /**
@@ -161,7 +166,7 @@ export function initSfx(game, { muted = false } = {}) {
  * where there's no audio at all: it just doesn't play.
  */
 export function play(name) {
-    if (!sound || sound.locked || sound.mute || !SOUNDS[name]) {
+    if (!sound || sound.locked || muted || !SOUNDS[name]) {
         return;
     }
 
@@ -180,7 +185,7 @@ export function play(name) {
 }
 
 export function isMuted() {
-    return Boolean(sound?.mute);
+    return Boolean(sound) && muted;
 }
 
 /**
@@ -195,15 +200,16 @@ export function toggleMute() {
         return false;
     }
 
-    sound.mute = !sound.mute;
+    muted = !muted;
+    sound.mute = muted;
 
     try {
-        window.localStorage.setItem(MUTED_KEY, sound.mute ? '1' : '0');
+        window.localStorage.setItem(MUTED_KEY, muted ? '1' : '0');
     } catch {
         // Storage can be blocked; muting still works for this session.
     }
 
-    return sound.mute;
+    return muted;
 }
 
 function readMuted() {
