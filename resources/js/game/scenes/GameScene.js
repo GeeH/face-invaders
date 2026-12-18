@@ -12,7 +12,7 @@ import Nova from '../powers/Nova';
 import { play } from '../sfx';
 import { RunState } from '../state';
 import { applyUpgrade, upgrades } from '../upgrades';
-import { Waves } from '../waves';
+import { Waves, fragments, introducing } from '../waves';
 
 // Moments between a wave clearing, the vote, and the next wave.
 const BEFORE_VOTE_MS = 1500;
@@ -20,6 +20,9 @@ const AFTER_UPGRADE_MS = 2000;
 
 // How long "Game over" shows before the prompt to start a new run.
 const GAME_OVER_MS = 7000;
+
+// The banner on the wave that brings in a new special enemy.
+const DEBUTS = { tank: 'TANKS INCOMING!', splitter: 'SPLITTERS INCOMING!' };
 
 // How many followers the HUD shows as coming next.
 const QUEUE_LENGTH = 6;
@@ -74,9 +77,9 @@ export default class GameScene extends Phaser.Scene {
         this.events.once('shutdown', () => this.game.events.off('ping', ping));
 
         this.waves = new Waves(balance, {
-            spawn: ({ health, speed }) => {
+            spawn: (stats) => {
                 const enemy = this.enemies.get();
-                enemy?.spawn({ face: this.faces.next(), health, speed });
+                enemy?.spawn({ face: this.faces.next(), ...stats });
                 this.syncQueue();
 
                 return Boolean(enemy);
@@ -84,7 +87,8 @@ export default class GameScene extends Phaser.Scene {
             onStart: (wave) => {
                 this.state.startWave(wave);
                 this.syncHud();
-                this.banner(`WAVE ${wave}`, { colour: CYAN });
+                const debut = introducing(balance, wave);
+                this.banner(debut ? `WAVE ${wave}\n${DEBUTS[debut]}` : `WAVE ${wave}`, { colour: debut ? RED : CYAN, holdMs: debut ? 1800 : 1200 });
                 play('waveStart');
             },
             onCleared: (wave) => {
@@ -185,6 +189,24 @@ export default class GameScene extends Phaser.Scene {
         if (this.arsenal.explosive > 0) {
             this.blast(enemy.x, enemy.y);
         }
+
+        if (enemy.kind === 'splitter') {
+            this.split(enemy);
+        }
+    }
+
+    /**
+     * A splitter breaks into small, fast fragments that keep its follower's
+     * name, spread around where it died.
+     */
+    split(splitter) {
+        const pieces = fragments(this.balance, this.state.wave);
+
+        pieces.forEach((stats, i) => {
+            const angle = (i / pieces.length) * Math.PI * 2 + Math.random();
+            const from = { x: splitter.x + Math.cos(angle) * 70, y: splitter.y + Math.sin(angle) * 70 };
+            this.enemies.get()?.spawn({ face: splitter.face, from, ...stats });
+        });
     }
 
     /**

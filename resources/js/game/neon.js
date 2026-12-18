@@ -12,14 +12,24 @@ export const PURPLE = '#b026ff';
 export const YELLOW = '#ffe600';
 export const RED = '#ff3860';
 
-// Asteroids come in every colour except the player's cyan.
-export const ASTEROID_COLOURS = [MAGENTA, GREEN, ORANGE, PURPLE, YELLOW, RED];
+// Asteroids come in every colour except the player's cyan, and the red and
+// yellow that mark out tanks and splitters.
+export const ASTEROID_COLOURS = [MAGENTA, GREEN, ORANGE, PURPLE];
 const ASTEROID_SHAPES = 6;
 const ASTEROID_RADIUS = 64;
 const ASTEROID_PAD = 28;
 export const ASTEROID_TEXTURE_SIZE = (ASTEROID_RADIUS + ASTEROID_PAD) * 2;
 export const ASTEROIDS = ASTEROID_COLOURS.flatMap((colour, c) =>
     Array.from({ length: ASTEROID_SHAPES }, (_, s) => ({ key: `asteroid-${c}-${s}`, colour })),
+);
+
+// Special enemies (#35) each have a signature colour and outline, in a few shapes.
+const SPECIAL_SHAPES = 3;
+export const SPECIAL_ROCKS = Object.fromEntries(
+    [['tank', RED], ['splitter', YELLOW], ['fragment', YELLOW]].map(([type, colour]) => [
+        type,
+        Array.from({ length: SPECIAL_SHAPES }, (_, s) => ({ key: `${type}-${s}`, colour })),
+    ]),
 );
 
 export const UI_FONT = '"Orbitron", system-ui, sans-serif';
@@ -123,6 +133,39 @@ export function bakeNeonTextures(scene) {
 
             glow(ctx, colour, 3, () => shape.facets.forEach((line) => polyline(ctx, line.map(at))), 0.8);
             glow(ctx, colour, 5, () => polyline(ctx, shape.outline.map(at), true));
+        });
+    });
+
+    const c = ASTEROID_TEXTURE_SIZE / 2;
+    const at = (scale) => ([x, y]) => [c + x * ASTEROID_RADIUS * scale, c + y * ASTEROID_RADIUS * scale];
+
+    // Tank: armoured, with a thick outer hull and a second plate inside it.
+    SPECIAL_ROCKS.tank.forEach(({ key, colour }) => {
+        const shape = asteroidShape(() => random.frac(), 8);
+
+        bake(scene, key, ASTEROID_TEXTURE_SIZE, ASTEROID_TEXTURE_SIZE, (ctx) => {
+            glow(ctx, colour, 4, () => polyline(ctx, shape.outline.map(at(0.68)), true), 0.9);
+            glow(ctx, colour, 9, () => polyline(ctx, shape.outline.map(at(1)), true));
+        });
+    });
+
+    // Splitter: bright fracture lines from the core to the rim, where it will break.
+    SPECIAL_ROCKS.splitter.forEach(({ key, colour }) => {
+        const shape = asteroidShape(() => random.frac(), 10);
+        const cracks = [0, 3, 6].map((i) => [[0, 0], [shape.outline[i][0] * 0.45 + 0.08, shape.outline[i][1] * 0.45 - 0.08], shape.outline[i]]);
+
+        bake(scene, key, ASTEROID_TEXTURE_SIZE, ASTEROID_TEXTURE_SIZE, (ctx) => {
+            glow(ctx, '#ffffff', 3, () => cracks.forEach((line) => polyline(ctx, line.map(at(1)))), 0.9);
+            glow(ctx, colour, 6, () => polyline(ctx, shape.outline.map(at(1)), true));
+        });
+    });
+
+    // Fragment: a jagged shard, drawn thick because it's shown small.
+    SPECIAL_ROCKS.fragment.forEach(({ key, colour }) => {
+        const shape = asteroidShape(() => random.frac(), 5);
+
+        bake(scene, key, ASTEROID_TEXTURE_SIZE, ASTEROID_TEXTURE_SIZE, (ctx) => {
+            glow(ctx, colour, 10, () => polyline(ctx, shape.outline.map(at(0.85)), true));
         });
     });
 }

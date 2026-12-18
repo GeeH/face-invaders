@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BASE_RADIUS, HEIGHT, SPRITE_SCALE, WIDTH } from '../config';
-import { ASTEROIDS, ASTEROID_TEXTURE_SIZE, neonStyle } from '../neon';
+import { ASTEROIDS, ASTEROID_TEXTURE_SIZE, SPECIAL_ROCKS, neonStyle } from '../neon';
 import { scramble } from '../shapes';
 import { useCircleBody } from './circleBody';
 
@@ -8,6 +8,16 @@ import { useCircleBody } from './circleBody';
 const BODY_SCALE = 0.34;
 // Names can spill past the rock like a sign across it, up to a point.
 const LABEL_WIDTH = ASTEROID_TEXTURE_SIZE * 1.1;
+
+// How each kind of enemy looks: its textures, size range (times the sprite
+// scale), spin and name size. Tanks are big, slow-spinning and red; splitters
+// are yellow and break into small yellow fragments (#35).
+const LOOKS = {
+    rock: { rocks: ASTEROIDS, size: [1.1, 1.5], spin: 1, label: 1 },
+    tank: { rocks: SPECIAL_ROCKS.tank, size: [1.9, 2.1], spin: 0.4, label: 1 },
+    splitter: { rocks: SPECIAL_ROCKS.splitter, size: [1.4, 1.6], spin: 1.5, label: 1 },
+    fragment: { rocks: SPECIAL_ROCKS.fragment, size: [0.7, 0.85], spin: 3, label: 0.7 },
+};
 
 /**
  * A glitchy neon asteroid with a follower's name across it. It drifts from a
@@ -25,30 +35,38 @@ export default class Enemy extends Phaser.Physics.Arcade.Image {
     }
 
     /**
-     * Start at a random point just off a screen edge, heading for the centre.
+     * Start at a random point just off a screen edge (or at `from`, for a
+     * splitter's fragments), heading for the centre.
      */
-    spawn({ face, health, speed }) {
-        const { x, y } = randomEdgePoint();
-        const asteroid = Phaser.Utils.Array.GetRandom(ASTEROIDS);
+    spawn({ face, type = 'rock', health, speed, from = randomEdgePoint() }) {
+        const look = LOOKS[type];
+        const asteroid = Phaser.Utils.Array.GetRandom(look.rocks);
 
-        this.enableBody(true, x, y, true, true);
-        this.setTexture(asteroid.key).setScale(SPRITE_SCALE * Phaser.Math.FloatBetween(1.1, 1.5)).setAlpha(1);
+        this.enableBody(true, from.x, from.y, true, true);
+        this.setTexture(asteroid.key).setScale(SPRITE_SCALE * Phaser.Math.FloatBetween(...look.size)).setAlpha(1);
         useCircleBody(this, BODY_SCALE);
-        this.setAngularVelocity(Phaser.Math.Between(-50, 50));
+        this.setAngularVelocity(Phaser.Math.Between(-50, 50) * look.spin);
+        // Not `type`, which Phaser uses for the game object's class.
+        this.kind = type;
         this.colour = asteroid.colour;
         this.face = face;
         this.health = health;
+        this.maxHealth = health;
         this.scene.physics.moveTo(this, WIDTH / 2, HEIGHT / 2, speed);
 
         this.ghosts.forEach((ghost) => ghost.setTexture(asteroid.key).setScale(this.scale));
 
         this.displayName = face?.name ?? '???';
         this.label.setStyle(nameStyle(asteroid.colour)).setText(this.displayName).setScale(1).setVisible(true);
-        this.label.setScale(Math.min(1, LABEL_WIDTH / (this.label.width - this.label.padding.left * 2)));
+        this.label.setScale(look.label * Math.min(1, LABEL_WIDTH / (this.label.width - this.label.padding.left * 2)));
 
         this.glitchMs = 0;
         this.nextGlitchMs = Phaser.Math.Between(400, 2500);
         this.follow();
+    }
+
+    get restingAlpha() {
+        return 0.4 + 0.6 * (this.health / this.maxHealth);
     }
 
     /**
@@ -65,6 +83,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Image {
         this.health -= damage;
 
         if (this.health > 0) {
+            // Tougher rocks fade as they're worn down, so you can see the damage landing.
+            this.setAlpha(this.restingAlpha);
             this.setTintMode(Phaser.TintModes.FILL).setTint(0xffffff);
             this.scene.time.delayedCall(60, () => this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
             return false;
@@ -101,7 +121,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Image {
             if (this.glitchMs <= 0) {
                 this.ghosts.forEach((ghost) => ghost.setVisible(false));
                 this.label.setText(this.displayName);
-                this.setAlpha(1);
+                this.setAlpha(this.restingAlpha);
             }
 
             return;
@@ -115,7 +135,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Image {
             this.split = Phaser.Math.Between(5, 14);
             this.ghosts.forEach((ghost) => ghost.setVisible(true));
             this.label.setText(scramble(this.displayName, 0.4));
-            this.setAlpha(Math.random() < 0.5 ? 0.6 : 1);
+            this.setAlpha(this.restingAlpha * (Math.random() < 0.5 ? 0.6 : 1));
         }
     }
 

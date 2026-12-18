@@ -23,8 +23,17 @@ return [
         'bullet_damage' => 1,
         'enemy_speed' => 200,
         'extra_enemy_speed_per_wave' => 20,
+
+        // Special enemies (#35): a new one every N waves, then mixed into later waves
+        'special_enemy_every_waves' => 5,
+        'special_enemy_intro_size' => 0.4, // the introducing wave is only the new enemy, at this fraction of the wave's size
+        'special_enemy_mix' => 0.15, // of each later wave's enemies
+        'tank_health' => 3, // times a normal rock's health
+        'tank_speed' => 0.6, // times a normal rock's speed
+        'splitter_pieces' => 3,
+        'splitter_piece_speed' => 1.5, // times a normal rock's speed
         'fire_rate' => 1.5, // shots per second
-        'turn_speed' => 120, // degrees per second the ship can turn; slower = more jeopardy
+        'turn_speed' => 180, // degrees per second the ship can turn; slower = more jeopardy
         'attack_speed_upgrade' => 0.25, // +25% fire rate per upgrade
         'turn_speed_upgrade' => 0.25, // +25% turn speed per upgrade
         'heal_upgrade' => 3,

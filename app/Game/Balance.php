@@ -25,6 +25,15 @@ enum Balance: string
     case EnemySpeed = 'enemy_speed';
     case ExtraEnemySpeedPerWave = 'extra_enemy_speed_per_wave';
 
+    // Special enemies (#35)
+    case SpecialEnemyEveryWaves = 'special_enemy_every_waves';
+    case SpecialEnemyIntroSize = 'special_enemy_intro_size';
+    case SpecialEnemyMix = 'special_enemy_mix';
+    case TankHealth = 'tank_health';
+    case TankSpeed = 'tank_speed';
+    case SplitterPieces = 'splitter_pieces';
+    case SplitterPieceSpeed = 'splitter_piece_speed';
+
     // Upgrades
     case UpgradeOptionsPerVote = 'upgrade_options_per_vote';
     case AttackSpeedUpgrade = 'attack_speed_upgrade';
@@ -66,6 +75,14 @@ enum Balance: string
             self::EnemyHealth => ['Waves', 'Enemy health', 'Hits a rock takes at 1 damage each', true, 1, 100],
             self::EnemySpeed => ['Waves', 'Enemy speed in wave 1', 'Pixels per second on the 1920×1080 screen', true, 10, 2000],
             self::ExtraEnemySpeedPerWave => ['Waves', 'Extra speed per wave', 'Pixels per second added each wave', true, 0, 500],
+
+            self::SpecialEnemyEveryWaves => ['Special enemies', 'New enemy every', 'Waves between each new special enemy: tanks first, then splitters', true, 1, 50],
+            self::SpecialEnemyIntroSize => ['Special enemies', 'Size of its first wave', 'The wave that introduces a special enemy is only that enemy, this fraction of a normal wave\'s size', false, 0.05, 1],
+            self::SpecialEnemyMix => ['Special enemies', 'Share on later waves', 'Fraction of each later wave that is a special enemy seen so far', false, 0, 1],
+            self::TankHealth => ['Special enemies', 'Tank health', 'Times a normal rock\'s health', true, 1, 50],
+            self::TankSpeed => ['Special enemies', 'Tank speed', 'Times a normal rock\'s speed', false, 0.1, 3],
+            self::SplitterPieces => ['Special enemies', 'Splitter pieces', 'Fragments a splitter breaks into', true, 1, 8],
+            self::SplitterPieceSpeed => ['Special enemies', 'Fragment speed', 'Times a normal rock\'s speed', false, 0.1, 5],
 
             self::UpgradeOptionsPerVote => ['Upgrades', 'Options per vote', 'Upgrades chat chooses between', true, 2, 5],
             self::AttackSpeedUpgrade => ['Upgrades', 'Attack speed upgrade', 'Fraction faster per pick (0.25 = 25%)', false, 0.01, 5],
