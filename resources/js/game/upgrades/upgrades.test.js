@@ -46,6 +46,19 @@ describe('the pool', () => {
         upgrades.all().forEach((upgrade) => expect(RARITIES).toContain(upgrade.rarity));
     });
 
+    // Boring stat boosts are common, the ones that change how the ship plays are rarer (#83).
+    // Moving an upgrade between tiers should be a deliberate change to this list.
+    it('puts each upgrade in its tier', () => {
+        const tiers = Object.fromEntries(RARITIES.map((rarity) => [rarity, upgrades.all().filter((u) => u.rarity === rarity).map((u) => u.id)]));
+
+        expect(tiers).toEqual({
+            common: ['attack-speed', 'heal', 'max-health', 'turn-speed'],
+            uncommon: ['explosive', 'multishot', 'nova', 'piercing'],
+            rare: ['blades', 'chain-lightning', 'drone', 'ricochet'],
+            legendary: [],
+        });
+    });
+
     it('keeps every description short enough for a vote card', () => {
         upgrades.all().forEach((upgrade) => expect(upgrade.describe(balance).length).toBeLessThanOrEqual(30));
     });
